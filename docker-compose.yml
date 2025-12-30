@@ -1,0 +1,30 @@
+version: '3.8'
+
+services:
+  # Servicio de Base de Datos
+  mongodb:
+    image: mongo:latest
+    container_name: mongodb_franquicias
+    ports:
+      - "27017:27017"
+    networks:
+      - franquicia-red
+
+  # Servicio de nuestra API
+  api-franquicias:
+    build: .
+    container_name: api_franquicias_container
+    ports:
+      - "9090:9090"
+    environment:
+      # Aquí es donde ocurre la magia: le pasamos la URI a la API
+      # usando el nombre del servicio 'mongodb'
+      - MONGODB_URI=mongodb://mongodb:27017/franquicias_db
+    depends_on:
+      - mongodb
+    networks:
+      - franquicia-red
+
+networks:
+  franquicia-red:
+    driver: bridge
